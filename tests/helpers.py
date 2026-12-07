@@ -19,5 +19,25 @@ def create_api_key(client, token: str, name: str = "test") -> dict:
     return r.json()
 
 
+TEMPLATE_DEFAULTS = {
+    "name": "OTP",
+    "pe_id": "1101234567890123456",
+    "header": "ABCDEF",
+    "dlt_template_id": "1107160000000000001",
+    "category": "transactional",
+    "content": "Your OTP is {#var#}. Valid for {#var#} min.",
+}
+
+
+def key_header(api_key: str) -> dict:
+    return {"X-API-Key": api_key}
+
+
+def create_template(client, api_key: str, **overrides) -> dict:
+    r = client.post("/v1/templates", json={**TEMPLATE_DEFAULTS, **overrides}, headers=key_header(api_key))
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
 def new_account_key(client, email: str = "dev@example.com") -> str:
     return create_api_key(client, register_and_login(client, email))["key"]

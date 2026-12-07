@@ -1,6 +1,19 @@
 """All timestamps are naive UTC. Use these helpers instead of datetime.now()."""
 
+import threading
+import time
 from datetime import UTC, datetime
+
+_seq_lock = threading.Lock()
+_last_seq = 0
+
+
+def next_seq() -> int:
+    """A strictly increasing number, used to order records created in the same millisecond."""
+    global _last_seq
+    with _seq_lock:
+        _last_seq = max(time.time_ns(), _last_seq + 1)
+        return _last_seq
 
 
 def utcnow() -> datetime:
