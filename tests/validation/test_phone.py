@@ -28,3 +28,8 @@ def test_rejects(raw):
     with pytest.raises(ValidationFailure) as e:
         normalize_indian_mobile(raw)
     assert e.value.code == "invalid_number"
+
+
+def test_rejects_non_ascii_digits():
+    with pytest.raises(ValidationFailure):
+        normalize_indian_mobile("9८७६५४३२१०")

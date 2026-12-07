@@ -2,7 +2,7 @@ import re
 
 from app.validation.errors import ValidationFailure
 
-_MOBILE = re.compile(r"[6-9]\d{9}")
+_MOBILE = re.compile(r"[6-9][0-9]{9}")  # not \d, which matches non-ASCII digits
 
 
 def normalize_indian_mobile(raw: str) -> str:
