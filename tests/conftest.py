@@ -13,7 +13,7 @@ from app.main import create_app
 @pytest.fixture
 def settings() -> Settings:
     return Settings(
-        jwt_secret="test-secret",
+        jwt_secret="test-secret-that-is-at-least-32-characters",
         mongodb_db=f"sms_test_{uuid.uuid4().hex[:12]}",
     )
 
