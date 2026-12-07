@@ -16,7 +16,7 @@ or from automated tests.
 ### With Docker
 
 ```bash
-cp .env.example .env          # then set JWT_SECRET (at least 32 characters)
+cp .env.example .env          # then set JWT_SECRET: random, at least 32 characters
 docker compose up --build
 ```
 
@@ -85,7 +85,7 @@ A message that passes returns `201`:
   "delivery_status": "delivered",
   "errors": [],
   "segments": 1,
-  "created_at": "2026-12-07T10:15:02.123000"
+  "created_at": "2026-12-07T10:15:02.123000Z"
 }
 ```
 

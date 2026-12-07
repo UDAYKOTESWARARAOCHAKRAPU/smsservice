@@ -1,7 +1,8 @@
-from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel
+
+from app.schemas.common import UtcDatetime
 
 
 class MessageError(BaseModel):
@@ -19,7 +20,7 @@ class MessageOut(BaseModel):
     delivery_status: Literal["delivered", "failed", "pending"] | None
     errors: list[MessageError]
     segments: int | None
-    created_at: datetime
+    created_at: UtcDatetime
 
 
 def message_out(doc: dict) -> MessageOut:

@@ -8,6 +8,7 @@ from pymongo import MongoClient
 
 from app.core.config import Settings
 from app.main import create_app
+from tests.helpers import drop_test_database
 
 
 @pytest.fixture
@@ -30,7 +31,7 @@ def mongo_client():
 def app(settings, mongo_client):
     application = create_app(settings, client=mongo_client)
     yield application
-    mongo_client.drop_database(settings.mongodb_db)
+    drop_test_database(mongo_client, settings.mongodb_db)
 
 
 @pytest.fixture

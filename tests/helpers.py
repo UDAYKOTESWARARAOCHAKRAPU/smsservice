@@ -41,3 +41,11 @@ def create_template(client, api_key: str, **overrides) -> dict:
 
 def new_account_key(client, email: str = "dev@example.com") -> str:
     return create_api_key(client, register_and_login(client, email))["key"]
+
+
+def drop_test_database(client, name: str) -> None:
+    # Drop collections, not the database: a readWrite user (e.g. on Atlas) may not
+    # drop databases. MongoDB removes a database once it has no collections.
+    db = client[name]
+    for collection in db.list_collection_names():
+        db.drop_collection(collection)

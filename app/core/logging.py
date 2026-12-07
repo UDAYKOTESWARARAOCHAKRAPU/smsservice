@@ -12,7 +12,15 @@ from fastapi import FastAPI, Request
 logger = logging.getLogger("app.request")
 
 
+def silence_driver_debug_logs() -> None:
+    # PyMongo's DEBUG logs include whole database commands: phone numbers, message
+    # text and password hashes. Keep them off even when the root logger is at DEBUG.
+    logging.getLogger("pymongo").setLevel(logging.INFO)
+
+
 def add_request_logging(app: FastAPI) -> None:
+    silence_driver_debug_logs()
+
     @app.middleware("http")
     async def _log_request(request: Request, call_next):
         start = time.perf_counter()

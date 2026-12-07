@@ -137,3 +137,13 @@ def test_provider_receives_dlt_details(client, app, key):
     assert (sms.to, sms.header, sms.dlt_template_id, sms.pe_id) == (
         "+919876543210", "ABCDEF", TID, "1101234567890123456"
     )
+
+
+def test_timestamps_are_utc_aware(client, key):
+    from datetime import datetime
+
+    created = send(client, key, to="9876543210", template_id=TID, variables=["1", "2"]).json()["created_at"]
+    assert datetime.fromisoformat(created.replace("Z", "+00:00")).utcoffset().total_seconds() == 0
+    t = client.get("/v1/templates", headers=key_header(key)).json()[0]
+    assert t["created_at"].endswith("Z") and t["updated_at"].endswith("Z")
+    assert created.endswith("Z")

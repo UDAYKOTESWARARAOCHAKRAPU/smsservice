@@ -1,6 +1,6 @@
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.common import UtcDatetime
 
 
 class ApiKeyIn(BaseModel):
@@ -13,8 +13,8 @@ class ApiKeyOut(BaseModel):
     id: str
     name: str
     prefix: str
-    created_at: datetime
-    revoked_at: datetime | None
+    created_at: UtcDatetime
+    revoked_at: UtcDatetime | None
 
 
 class ApiKeyCreated(BaseModel):
@@ -22,7 +22,7 @@ class ApiKeyCreated(BaseModel):
     name: str
     prefix: str
     key: str = Field(description="Shown only once. Store it now.")
-    created_at: datetime
+    created_at: UtcDatetime
 
 
 def api_key_out(doc: dict) -> ApiKeyOut:

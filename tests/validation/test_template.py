@@ -79,3 +79,35 @@ def test_match_unicode():
 
 def test_template_without_variables():
     assert render("Hello", []) == "Hello" and match("Hello", "Hello") == []
+
+
+def test_match_finds_a_split_within_the_length_limit():
+    msg = "Dear Ram " + "x y " * 10
+    values = match("Dear {#var#} {#var#}", msg)
+    assert all(1 <= len(v) <= 30 for v in values)
+    assert render("Dear {#var#} {#var#}", values) == msg
+    assert match("{#var#}{#var#}", "a" * 40) in (["a" * 30, "a" * 10], ["a" * 10, "a" * 30],
+                                                   ["a" * 20, "a" * 20])
+    assert len("".join(match("{#var#}{#var#}", "a" * 40))) == 40
+
+
+@pytest.mark.parametrize(
+    "content, message",
+    [
+        ("{#var#} " * 10 + "end", "a " * 150 + "nope"),
+        ("{#var#}" * 10 + "!", "a" * 299 + "?"),
+        ("{#var#}." * 8 + "x", "a." * 40 + "y"),
+    ],
+)
+def test_match_is_fast_on_hard_inputs(content, message):
+    """Matching must not backtrack exponentially: one request must not hang the server."""
+    import subprocess
+    import sys
+
+    code = (
+        "from app.validation.template import match\n"
+        "from app.validation.errors import ValidationFailure\n"
+        f"try: match({content!r}, {message!r})\n"
+        "except ValidationFailure: pass\n"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True, timeout=5)

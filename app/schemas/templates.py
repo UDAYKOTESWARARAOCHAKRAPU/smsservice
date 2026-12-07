@@ -1,7 +1,6 @@
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.common import UtcDatetime
 from app.validation.template import count_variables
 
 
@@ -47,8 +46,8 @@ class TemplateOut(BaseModel):
     content: str
     is_active: bool
     variable_count: int
-    created_at: datetime
-    updated_at: datetime
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
 
 
 def template_out(doc: dict) -> TemplateOut:

@@ -22,3 +22,15 @@ def test_logs_hold_no_personal_data(client, caplog):
     assert "/v1/sms/send" in logged, "requests should be logged"
     for secret in ("9876543210", "4821", PASSWORD, key, token, "dev@example.com"):
         assert secret not in logged
+
+
+def test_driver_debug_logs_are_silenced(app):
+    """PyMongo's DEBUG logs contain full commands (phone numbers, message text)."""
+    root = logging.getLogger()
+    old = root.level
+    root.setLevel(logging.DEBUG)
+    try:
+        assert not logging.getLogger("pymongo.command").isEnabledFor(logging.DEBUG)
+        assert logging.getLogger("pymongo").isEnabledFor(logging.WARNING)
+    finally:
+        root.setLevel(old)

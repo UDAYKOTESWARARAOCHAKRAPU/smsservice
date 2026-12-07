@@ -2,7 +2,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from tests.helpers import PASSWORD, auth, create_api_key, key_header, register_and_login
+from tests.helpers import (
+    PASSWORD,
+    auth,
+    create_api_key,
+    drop_test_database,
+    key_header,
+    register_and_login,
+)
 
 
 @pytest.fixture
@@ -10,7 +17,7 @@ def tight_client(settings, mongo_client):
     s = settings.model_copy(update={"rate_limit_per_minute": 2})
     with TestClient(create_app(s, client=mongo_client)) as c:
         yield c
-    mongo_client.drop_database(s.mongodb_db)
+    drop_test_database(mongo_client, s.mongodb_db)
 
 
 def test_api_key_limit(tight_client):

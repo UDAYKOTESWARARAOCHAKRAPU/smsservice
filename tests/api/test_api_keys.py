@@ -57,3 +57,12 @@ def test_each_account_sees_only_its_keys(client):
     b = register_and_login(client, "b@example.com")
     create_api_key(client, a)
     assert client.get("/v1/api-keys", headers=auth(b)).json() == []
+
+
+def test_key_timestamps_are_utc_aware(client):
+    token = register_and_login(client)
+    created = create_api_key(client, token)
+    assert created["created_at"].endswith("Z")
+    client.delete(f"/v1/api-keys/{created['id']}", headers=auth(token))
+    [item] = client.get("/v1/api-keys", headers=auth(token)).json()
+    assert item["created_at"].endswith("Z") and item["revoked_at"].endswith("Z")
