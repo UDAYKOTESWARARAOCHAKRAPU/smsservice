@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from pymongo import MongoClient
 
-from app.api import api_keys, auth, health, templates
+from app.api import api_keys, auth, health, sms, templates
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.db.indexes import ensure_indexes
@@ -28,6 +28,6 @@ def create_app(settings: Settings | None = None, client: MongoClient | None = No
     app.state.db = client[settings.mongodb_db]
 
     register_error_handlers(app)
-    for module in (health, auth, api_keys, templates):
+    for module in (health, auth, api_keys, templates, sms):
         app.include_router(module.router)
     return app

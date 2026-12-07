@@ -8,6 +8,8 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.core.security import decode_access_token
 from app.db.mongo import get_db
+from app.providers.base import SmsProvider
+from app.providers.capture import CaptureProvider
 from app.services.accounts import find_active_api_key
 
 _bearer = HTTPBearer(auto_error=False, description="JWT from POST /v1/auth/login")
@@ -45,6 +47,10 @@ def current_api_key(db: Db, key: Annotated[str | None, Depends(_api_key_header)]
             401, "invalid_api_key", "Send a valid, unrevoked API key in the X-API-Key header."
         )
     return doc
+
+
+def get_provider() -> SmsProvider:
+    return CaptureProvider()
 
 
 CurrentUser = Annotated[dict, Depends(current_user)]
