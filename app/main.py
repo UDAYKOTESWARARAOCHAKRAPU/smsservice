@@ -2,12 +2,15 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from pymongo import MongoClient
 
 from app.api import api_keys, auth, health, inbox, sms, templates
+from app.api.deps import limit_by_ip
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
+from app.core.logging import add_request_logging
+from app.core.rate_limit import RateLimiter
 from app.db.indexes import ensure_indexes
 
 
@@ -26,8 +29,16 @@ def create_app(settings: Settings | None = None, client: MongoClient | None = No
     app = FastAPI(lifespan=lifespan)
     app.state.settings = settings
     app.state.db = client[settings.mongodb_db]
+    app.state.key_limiter = RateLimiter(settings.rate_limit_per_minute)
+    app.state.ip_limiter = RateLimiter(settings.rate_limit_per_minute)
 
     register_error_handlers(app)
-    for module in (health, auth, api_keys, templates, sms, inbox):
+    add_request_logging(app)
+    app.include_router(health.router)
+    # Account routes have no API key, so they are limited per client IP.
+    for module in (auth, api_keys):
+        app.include_router(module.router, dependencies=[Depends(limit_by_ip)])
+    # These are limited per API key through the CurrentApiKey dependency.
+    for module in (templates, sms, inbox):
         app.include_router(module.router)
     return app

@@ -53,5 +53,24 @@ def get_provider() -> SmsProvider:
     return CaptureProvider()
 
 
+def _rate_limited() -> AppError:
+    return AppError(
+        429, "rate_limited", "Too many requests. Try again in a minute.", headers={"Retry-After": "60"}
+    )
+
+
+def limit_by_ip(request: Request) -> None:
+    host = request.client.host if request.client else "unknown"
+    if not request.app.state.ip_limiter.hit(host):
+        raise _rate_limited()
+
+
+def limited_api_key(request: Request, key: Annotated[dict, Depends(current_api_key)]) -> dict:
+    if not request.app.state.key_limiter.hit(key["_id"]):
+        raise _rate_limited()
+    return key
+
+
 CurrentUser = Annotated[dict, Depends(current_user)]
-CurrentApiKey = Annotated[dict, Depends(current_api_key)]
+# Every API-key route is rate limited per key.
+CurrentApiKey = Annotated[dict, Depends(limited_api_key)]
